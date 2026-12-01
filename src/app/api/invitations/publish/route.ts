@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createServerSupabase } from '@/lib/supabase/server';
-import { createAdminSupabase } from '@/lib/admin';
+import { createAdminSupabase, createServerSupabase } from '@/lib/supabase/server';
 
 export async function POST(req: Request) {
   try {
