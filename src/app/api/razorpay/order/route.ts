@@ -75,8 +75,12 @@ export async function POST(req: NextRequest) {
         .select('id')
         .single();
 
-      if (insErr) return NextResponse.json({ error: insErr.message }, { status: 400 });
+      if (insErr || !inserted) return NextResponse.json({ error: insErr?.message || 'Insert failed.' }, { status: 400 });
       recordId = inserted.id;
+    }
+
+    if (!recordId) {
+      return NextResponse.json({ error: 'Invitation record ID missing.' }, { status: 400 });
     }
 
     const razorpay = new Razorpay({
