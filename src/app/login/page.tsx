@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
-export default function LoginPage() {
+function LoginInner() {
   const router = useRouter();
+  const params = useSearchParams();
+  const nextPath = params.get('next') || '/create';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<'login' | 'signup' | 'magic'>('login');
@@ -22,7 +24,7 @@ export default function LoginPage() {
     if (mode === 'magic') {
       const { error } = await supabase.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+        options: { emailRedirectTo: `${window.location.origin}${nextPath}` },
       });
       setMsg(error ? error.message : 'Magic login link sent! Check your email.');
       setLoading(false);
@@ -30,8 +32,18 @@ export default function LoginPage() {
     }
 
     if (mode === 'signup') {
-      const { error } = await supabase.auth.signUp({ email, password });
-      setMsg(error ? error.message : 'Account created! You can now sign in or check your email.');
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        setMsg(error.message);
+        setLoading(false);
+        return;
+      }
+      if (data.session) {
+        router.push(nextPath);
+        router.refresh();
+        return;
+      }
+      setMsg('Account created! Please check your email to confirm, then sign in.');
       setLoading(false);
       return;
     }
@@ -42,7 +54,7 @@ export default function LoginPage() {
       setLoading(false);
       return;
     }
-    router.push('/dashboard');
+    router.push(nextPath);
     router.refresh();
   };
 
@@ -112,5 +124,13 @@ export default function LoginPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="p-10 text-center">Loading...</div>}>
+      <LoginInner />
+    </Suspense>
   );
 }

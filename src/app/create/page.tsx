@@ -69,15 +69,24 @@ function CreateBuilderInner() {
   const [error, setError] = useState('');
   const [userEmail, setUserEmail] = useState<string | null>(null);
 
+  const [authChecked, setAuthChecked] = useState(false);
+
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setUserEmail(data.user?.email ?? null));
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) {
+        router.replace(`/login?next=${encodeURIComponent('/create' + (templateId ? `?template=${templateId}` : ''))}`);
+        return;
+      }
+      setUserEmail(data.user.email ?? null);
+      setAuthChecked(true);
+    });
     supabase.from('templates').select('*').eq('is_active', true).order('sort_order').then(({ data }) => {
       if (data?.length) setTemplates(data);
     });
     supabase.from('platform_settings').select('*').eq('id', 1).maybeSingle().then(({ data }) => {
       if (data) setSettings(data);
     });
-  }, [supabase]);
+  }, [supabase, router, templateId]);
 
   useEffect(() => {
     if (!slug) {
@@ -141,7 +150,7 @@ function CreateBuilderInner() {
   const handlePayAndPublish = async () => {
     setError('');
     if (!userEmail) {
-      router.push('/login');
+      router.push('/login?next=/create');
       return;
     }
     if (!slugStatus?.available) {
@@ -150,7 +159,7 @@ function CreateBuilderInner() {
     }
     setPaying(true);
     try {
-      const res = await fetch('/api/razorpay/order', {
+      const res = await fetch('/api/invitations/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -162,39 +171,19 @@ function CreateBuilderInner() {
           configJson: config,
         }),
       });
-      const orderData = await res.json();
-      if (!res.ok) throw new Error(orderData.error || 'Could not start checkout.');
-
-      const rzp = new window.Razorpay({
-        key: orderData.keyId,
-        amount: orderData.amount,
-        currency: orderData.currency,
-        name: settings?.site_name || 'Shubh Kankotri',
-        description: `${selectedTpl?.name || templateId} — /${slug}`,
-        order_id: orderData.orderId,
-        handler: async (response: Record<string, string>) => {
-          const vRes = await fetch('/api/razorpay/verify', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...response, invitationId: orderData.invitationId }),
-          });
-          const vData = await vRes.json();
-          if (vRes.ok && vData.slug) {
-            router.push(`/${vData.slug}`);
-          } else {
-            setError(vData.error || 'Payment verification failed.');
-          }
-        },
-        prefill: { email: userEmail },
-        theme: { color: '#8b1526' },
-      });
-      rzp.open();
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not publish invitation.');
+      router.push(`/${data.slug}`);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Checkout error.');
+      setError(err instanceof Error ? err.message : 'Publish error.');
     } finally {
       setPaying(false);
     }
   };
+
+  if (!authChecked) {
+    return <div className="p-12 text-center text-stone-600">Checking your account...</div>;
+  }
 
   if (previewMode) {
     return (
@@ -213,7 +202,7 @@ function CreateBuilderInner() {
             disabled={paying}
             className="px-4 py-1.5 rounded-full bg-amber-400 text-black text-xs font-bold"
           >
-            Pay ₹{selectedTpl?.price_inr ?? 999} &amp; Publish
+            {paying ? 'Publishing...' : 'Publish Wedding Site (Free)'}
           </button>
         </div>
         <InvitationRenderer
@@ -457,7 +446,7 @@ function CreateBuilderInner() {
             disabled={paying}
             className="px-7 py-3 rounded-full bg-[#8b1526] text-[#f7e2a8] font-semibold text-sm shadow-lg disabled:opacity-60"
           >
-            {paying ? 'Starting Razorpay...' : `Pay ₹${selectedTpl?.price_inr ?? 999} & Publish`}
+            {paying ? 'Publishing...' : 'Publish Wedding Site (Free)'}
           </button>
         </div>
       </div>

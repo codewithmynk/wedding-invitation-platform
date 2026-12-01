@@ -83,24 +83,24 @@ export default async function HomePage() {
             Create Your Royal Digital Kankotri in Minutes
           </h1>
           <p className="mt-4 text-stone-600 text-lg">
-            Choose a designer template, enter your family &amp; Mangalik event details, pay securely via Razorpay, and publish instantly at <code className="px-2 py-0.5 rounded bg-amber-100 text-[#8b1526]">oursite.com/your-couple-slug</code>.
+            Sign up for free, choose a designer template, enter your family &amp; Mangalik event details, and publish instantly at <code className="px-2 py-0.5 rounded bg-amber-100 text-[#8b1526]">oursite.com/your-couple-slug</code>.
           </p>
           <p className="mt-2 text-xs text-stone-500">
-            Active online until {expiryDays} days after your wedding date · Bilingual Gujarati &amp; English
+            Free Launch Access · Active until {expiryDays} days after your wedding date · Bilingual Gujarati &amp; English
           </p>
-          <div className="mt-8 flex justify-center gap-4">
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link
-              href="/create"
+              href="/login"
               className="px-7 py-3 rounded-full bg-[#8b1526] text-[#f7e2a8] font-semibold shadow-lg hover:opacity-95"
             >
-              Create Your Invitation
+              Sign Up / Sign In to Create
             </Link>
           </div>
         </div>
 
         <section className="mt-20">
           <h2 className="text-2xl font-serif font-bold text-center">Choose Your Template</h2>
-          <div className="grid md:grid-cols-2 gap-8 mt-8">
+          <div className="grid md:grid-cols-3 gap-8 mt-8">
             {templates.map((tpl) => (
               <div
                 key={tpl.id}
@@ -119,14 +119,14 @@ export default async function HomePage() {
                   <p className="text-stone-600 text-sm leading-relaxed">{tpl.description}</p>
                   <div className="mt-6 flex items-center justify-between pt-4 border-t border-stone-100">
                     <div>
-                      <span className="text-xs text-stone-500 block">One-time price</span>
-                      <span className="text-2xl font-bold text-[#8b1526]">₹{tpl.price_inr}</span>
+                      <span className="text-xs text-stone-500 block">Launch offer</span>
+                      <span className="text-xl font-bold text-emerald-700">Free</span>
                     </div>
                     <Link
                       href={`/create?template=${tpl.id}`}
                       className="px-5 py-2.5 rounded-full bg-[#8b1526] text-[#f7e2a8] text-sm font-semibold"
                     >
-                      Select Template →
+                      Use Template →
                     </Link>
                   </div>
                 </div>
