@@ -3,16 +3,9 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import Script from 'next/script';
 import { createClient } from '@/lib/supabase/client';
 import InvitationRenderer from '@/components/InvitationRenderer';
 import type { EventItem, InvitationConfig, PlatformSettings, TemplateRecord } from '@/lib/types';
-
-declare global {
-  interface Window {
-    Razorpay: new (options: Record<string, unknown>) => { open: () => void };
-  }
-}
 
 const DEFAULT_CONFIG: InvitationConfig = {
   invocationGu: '॥ શ્રી ગણેશાય નમઃ ॥',
@@ -219,14 +212,13 @@ function CreateBuilderInner() {
 
   return (
     <div className="min-h-screen bg-[#faf6f0] py-10 px-4">
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" />
       <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-amber-900/15 p-6 sm:p-10 shadow-md">
         <div className="flex items-center justify-between">
           <Link href="/" className="text-xs font-semibold text-[#8b1526] uppercase tracking-widest">
             ← Back to Templates
           </Link>
           <span className="text-xs text-stone-500">
-            {userEmail ? `Signed in: ${userEmail}` : <Link href="/login" className="underline text-[#8b1526]">Sign in to save &amp; pay</Link>}
+            {userEmail ? `Signed in: ${userEmail}` : <Link href="/login" className="underline text-[#8b1526]">Sign in to publish</Link>}
           </span>
         </div>
 
