@@ -25,6 +25,16 @@ const FALLBACK_TEMPLATES: TemplateRecord[] = [
     is_active: true,
     sort_order: 2,
   },
+  {
+    id: 'bridal-jharokha',
+    name: 'Bridal Jharokha',
+    subtitle: 'Rose-Blush Silk, Haldi & Maroon Velvet',
+    description: 'Carved haveli gate with Shubh-Labh & diyas, lotus mandala seal, Haldi diya countdown & keepsake gallery.',
+    price_inr: 1499,
+    accent_color: '#661018',
+    is_active: true,
+    sort_order: 3,
+  },
 ];
 
 export default async function HomePage() {

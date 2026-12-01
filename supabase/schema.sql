@@ -49,7 +49,8 @@ create table if not exists public.templates (
 insert into public.templates (id, name, subtitle, description, price_inr, accent_color, sort_order)
 values
   ('velvet-royal', 'Velvet Royal', 'Velvet Red & Champagne Gold', 'Carved royal palace gate, Kankotri frame, scratch countdown & tabbed Mangalik Prasango.', 999, '#5c1120', 1),
-  ('crimson-kankotri', 'Crimson Kankotri', 'Crimson, White & Galgota Toran', 'Jharokha gate with hanging Galgota & Asopalav haar, split hero & vertical timeline.', 1199, '#8b1526', 2)
+  ('crimson-kankotri', 'Crimson Kankotri', 'Crimson, White & Galgota Toran', 'Jharokha gate with hanging Galgota & Asopalav haar, split hero & vertical timeline.', 1199, '#8b1526', 2),
+  ('bridal-jharokha', 'Bridal Jharokha', 'Rose-Blush Silk, Haldi & Maroon Velvet', 'Carved haveli gate with Shubh-Labh & diyas, lotus mandala seal, Haldi diya countdown & keepsake gallery.', 1499, '#661018', 3)
 on conflict (id) do nothing;
 
 -- 3. Platform Settings (Admin panel global config & user bucket settings)
